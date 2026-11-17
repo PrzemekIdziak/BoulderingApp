@@ -77,6 +77,7 @@ final class AddRouteViewModel {
             let newRoute = Route(
                 name: name.trimmingCharacters(in: .whitespacesAndNewlines),
                 grade: grade,
+                date: date,
                 location: location.trimmingCharacters(in: .whitespacesAndNewlines),
                 terrain: terrain,
                 wallAngle: wallAngle,

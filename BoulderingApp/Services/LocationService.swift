@@ -24,7 +24,6 @@ final class LocationService: NSObject, LocationServicing, CLLocationManagerDeleg
     }
     
     func fetchCurrentPlaceName() async -> String? {
-    func fetchCurrentPlaceName() async -> String? {
         guard let location = await requestSingleLocation(),
               let request = MKReverseGeocodingRequest(location: location) else {return nil}
         
