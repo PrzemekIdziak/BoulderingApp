@@ -12,10 +12,9 @@ import SwiftData
 struct BoulderingAppApp: App {
     var body: some Scene {
         WindowGroup {
-            RouteListView()
+            MainTabView()
                 .preferredColorScheme(.dark)
-
         }
-        .modelContainer(for: Route.self)
+        .modelContainer(for: [Route.self, Shoe.self])
     }
 }

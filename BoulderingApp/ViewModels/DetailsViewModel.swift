@@ -119,4 +119,9 @@ final class DetailsViewModel {
             errorMessage = "Failed to save route updates: \(error.localizedDescription)"
         }
     }
+    
+    func toggleProject() {
+        route.isProject.toggle()
+        saveChanges()
+    }
 }

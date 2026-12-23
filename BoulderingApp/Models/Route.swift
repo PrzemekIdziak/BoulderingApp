@@ -66,6 +66,8 @@ final class Route {
     var photos: [String]
     var video: String?
     
+    var isProject: Bool
+    
     var allCharacteristics: [String] {
         var combined: [String] = []
             
@@ -91,7 +93,8 @@ final class Route {
         shoe: Shoe? = nil,
         voiceNote: String? = nil,
         photos: [String] = [],
-        video: String? = nil
+        video: String? = nil,
+        isProject: Bool = false
     ) {
         self.name = name
         self.grade = grade
@@ -106,6 +109,7 @@ final class Route {
         self.voiceNote = voiceNote
         self.photos = photos
         self.video = video
+        self.isProject = isProject
     }
 }
 

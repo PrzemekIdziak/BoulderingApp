@@ -13,25 +13,30 @@ struct RouteListView: View {
     ]
 
     var body: some View {
-        NavigationStack {
-            List(routes) { route in
-                NavigationLink(value: route) {
-                    HStack {
-                        Text(route.name)
-                            .font(.headline)
-                        Spacer()
-                        Text(route.location)
-                            .foregroundColor(.gray)
-                    }
+        List(routes) { route in
+            NavigationLink(value: route) {
+                HStack {
+                    Text(route.name)
+                        .font(.headline)
+                    Spacer()
+                    Text(route.location)
+                        .foregroundColor(.gray)
                 }
             }
-            .scrollContentBackground(.hidden) 
-            .background(Color.appBackground)
-            .navigationTitle("My Routes")
-            .navigationDestination(for: Route.self) { route in
-                DetailsView(route: route)
-            }
         }
-        .preferredColorScheme(.dark)
+        .scrollContentBackground(.hidden)
+        .background(Color.appBackground)
+        .navigationTitle("My Routes")
+        .navigationDestination(for: Route.self) { route in
+            DetailsView(route: route)
+                .toolbar(.hidden, for: .tabBar)
+        }
     }
+}
+
+#Preview {
+    NavigationStack {
+        RouteListView()
+    }
+    .preferredColorScheme(.dark)
 }

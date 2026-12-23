@@ -28,6 +28,8 @@ final class AddRouteViewModel {
     var pendingVideoURL: URL?
     var pendingVoiceNoteURL: URL?
     
+    var isProject: Bool = false
+    
     var isFetchingLocation = false
     
     var isSaving = false
@@ -101,6 +103,7 @@ final class AddRouteViewModel {
                 voiceNote: savedVoiceNoteFilename,
                 photos: savedPhotoFilenames,
                 video: savedVideoFilename,
+                isProject: isProject
             )
             modelContext.insert(newRoute)
             newRoute.shoe = selectedShoe
@@ -153,5 +156,6 @@ final class AddRouteViewModel {
         pendingVideoURL = nil
         pendingVoiceNoteURL = nil
         errorMessage = nil
+        isProject = false
     }
 }
