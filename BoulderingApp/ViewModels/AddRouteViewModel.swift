@@ -9,6 +9,7 @@ import Foundation
 import SwiftData
 
 @Observable
+@MainActor
 final class AddRouteViewModel {
     var name: String = ""
     var location: String = ""
@@ -19,7 +20,9 @@ final class AddRouteViewModel {
     var holds: Set<HoldType> = []
     var styles: Set<RouteStyle> = []
     var betaBreakdown: String = ""
-    var shoeCondition: String = ""
+    
+    var availableShoes: [Shoe] = []
+    var selectedShoe: Shoe?
     
     var pendingPhotoData: [Data] = []
     var pendingVideoURL: URL?
@@ -42,6 +45,19 @@ final class AddRouteViewModel {
         self.modelContext = modelContext
         self.mediaService = mediaService
         self.locationService = locationService
+        fetchAvailableShoes()
+    }
+    
+    func fetchAvailableShoes(){
+        let descriptor = FetchDescriptor<Shoe>(
+            predicate: #Predicate { !$0.isRetired },
+            sortBy: [SortDescriptor(\.addedDate, order: .reverse)]
+        )
+        availableShoes = (try? modelContext.fetch(descriptor)) ?? []
+        
+        if let selectedShoe, !availableShoes.contains(where: {$0.id == selectedShoe.id}){
+            self.selectedShoe = nil
+        }
     }
     
     var canSave: Bool {
@@ -72,8 +88,6 @@ final class AddRouteViewModel {
             }
             
             let trimmedBetaBreakdown = betaBreakdown.trimmingCharacters(in: .whitespacesAndNewlines)
-            let trimmedShoeCondition = shoeCondition.trimmingCharacters(in: .whitespacesAndNewlines)
-            
             let newRoute = Route(
                 name: name.trimmingCharacters(in: .whitespacesAndNewlines),
                 grade: grade,
@@ -84,12 +98,12 @@ final class AddRouteViewModel {
                 holds: holds,
                 styles: styles,
                 betaBreakdown: trimmedBetaBreakdown.isEmpty ? nil : trimmedBetaBreakdown,
-                shoeCondition: trimmedShoeCondition.isEmpty ? nil : trimmedShoeCondition,
                 voiceNote: savedVoiceNoteFilename,
                 photos: savedPhotoFilenames,
                 video: savedVideoFilename,
             )
             modelContext.insert(newRoute)
+            newRoute.shoe = selectedShoe
             try modelContext.save()
             
             resetForm()
@@ -134,7 +148,7 @@ final class AddRouteViewModel {
         holds = []
         styles = []
         betaBreakdown = ""
-        shoeCondition = ""
+        selectedShoe = nil
         pendingPhotoData = []
         pendingVideoURL = nil
         pendingVoiceNoteURL = nil

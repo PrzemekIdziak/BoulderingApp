@@ -18,7 +18,7 @@ struct DetailsView: View {
                         .font(.title2)
                         .bold()
                     Spacer()
-                    Text("6a+")
+                    Text(route.grade.formatted())
                         .font(.headline)
                         .foregroundColor(.white)
                         .padding(.horizontal, 12)
@@ -81,18 +81,23 @@ struct DetailsView: View {
                     .padding(.horizontal)
                 }
                 
-                if let shoeCondition = route.shoeCondition {
+                if let shoe = route.shoe {
                     VStack (alignment: .leading, spacing: 8) {
-                        Text("Shoe Condition")
+                        Text("Climbing Shoe")
                         
-                        Text(shoeCondition)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(Color.appCard)
-                            )
+                        HStack {
+                            Text(shoe.name)
+                            Spacer()
+                            Text(shoe.condition.rawValue)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(Color.appCard)
+                        )
                     }
                     .padding(.horizontal)
                 }

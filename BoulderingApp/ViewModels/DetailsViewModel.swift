@@ -9,6 +9,7 @@ import Foundation
 import SwiftData
 
 @Observable
+@MainActor
 final class DetailsViewModel {
     var route: Route
     var errorMessage: String?
@@ -26,9 +27,13 @@ final class DetailsViewModel {
         self.mediaService = mediaService
     }
     
-    func updateNotes(betaBreakdown: String?, shoeCondition: String?) {
+    func updateNotes(betaBreakdown: String?) {
         route.betaBreakdown = betaBreakdown?.isEmpty == true ? nil : betaBreakdown
-        route.shoeCondition = shoeCondition?.isEmpty == true ? nil : shoeCondition
+        saveChanges()
+    }
+    
+    func updateShoe(_ shoe: Shoe?){
+        route.shoe = shoe
         saveChanges()
     }
     

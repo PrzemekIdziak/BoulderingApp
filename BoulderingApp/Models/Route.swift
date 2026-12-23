@@ -8,18 +8,18 @@
 import Foundation
 import SwiftData
 
-enum Terrain: String, Codable {
+enum Terrain: String, Codable, CaseIterable {
     case indoor = "Indoor"
     case outdoor = "Outdoor"
 }
 
-enum WallAngle: String, Codable {
+enum WallAngle: String, Codable, CaseIterable {
     case slab = "Slab"
     case vertical = "Vertical"
     case overhang = "Overhang"
 }
 
-enum HoldType: String, Identifiable, Codable {
+enum HoldType: String, Identifiable, Codable, CaseIterable {
     case jugs = "Jugs"
     case ledges = "Ledges"
     case crimps = "Crimps"
@@ -32,7 +32,7 @@ enum HoldType: String, Identifiable, Codable {
     var id: String { rawValue }
 }
 
-enum RouteStyle: String, Identifiable, Codable {
+enum RouteStyle: String, Identifiable, Codable, CaseIterable {
     case reachy = "Reachy"
     case powerful = "Powerful"
     case technical = "Technical"
@@ -51,7 +51,7 @@ enum RouteStyle: String, Identifiable, Codable {
 }
 
 @Model
-final class Route: Identifiable, Hashable {
+final class Route {
     var name: String
     var grade: Grade
     var date: Date
@@ -61,7 +61,7 @@ final class Route: Identifiable, Hashable {
     var holds: Set<HoldType>
     var styles: Set<RouteStyle>
     var betaBreakdown: String?
-    var shoeCondition: String?
+    var shoe: Shoe?
     var voiceNote: String?
     var photos: [String]
     var video: String?
@@ -88,7 +88,7 @@ final class Route: Identifiable, Hashable {
         holds: Set<HoldType> = [],
         styles: Set<RouteStyle> = [],
         betaBreakdown: String? = nil,
-        shoeCondition: String? = nil,
+        shoe: Shoe? = nil,
         voiceNote: String? = nil,
         photos: [String] = [],
         video: String? = nil
@@ -102,7 +102,7 @@ final class Route: Identifiable, Hashable {
         self.holds = holds
         self.styles = styles
         self.betaBreakdown = betaBreakdown
-        self.shoeCondition = shoeCondition
+        self.shoe = shoe
         self.voiceNote = voiceNote
         self.photos = photos
         self.video = video
@@ -112,7 +112,7 @@ final class Route: Identifiable, Hashable {
 extension Route {
     static let mock = Route(
         name: "Cool Outdoor",
-        grade: Grade(baseScore: 25),
+        grade: Grade(baseScore: 617),
         date: Date(),
         location: "Sintra",
         terrain: .outdoor,
@@ -120,7 +120,7 @@ extension Route {
         holds: [.crimps],
         styles: [.powerful],
         betaBreakdown: "Crux is at the top",
-        shoeCondition: "Good",
+        shoe: nil,
         voiceNote: nil,
         photos: ["sintra_boulder_1", "sintra_boulder_2", "sintra_boulder_3", "sintra_boulder_4"], 
         video: "sintra_boulder_1"
