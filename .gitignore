@@ -1,0 +1,13 @@
+# Firebase / Google keys
+GoogleService-Info.plist
+
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+build/
