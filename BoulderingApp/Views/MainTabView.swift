@@ -5,6 +5,7 @@
 //  Created by Przemyslaw Idziak on 23/12/2026.
 //
 
+import SwiftData
 import SwiftUI
 
 enum AppTab: Hashable {
@@ -15,6 +16,7 @@ enum AppTab: Hashable {
 }
 
 struct MainTabView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var selectedTab: AppTab = .home
 
     var body: some View {
@@ -28,7 +30,7 @@ struct MainTabView: View {
 
             Tab("Routes", systemImage: "figure.climbing", value: .routes) {
                 NavigationStack {
-                    RouteListView()
+                    RouteListView(modelContext: modelContext)
                 }
                 .toolbarBackground(Color.appCard, for: .tabBar)
             }
@@ -61,6 +63,35 @@ struct MainTabView: View {
 }
 
 #Preview {
-    MainTabView()
+    let config = ModelConfiguration(isStoredInMemoryOnly: true)
+    let container = try! ModelContainer(for: Route.self, Shoe.self, configurations: config)
+    let sample1 = Route(
+        name: "Cool Slab",
+        grade: Grade(baseScore: 567),
+        location: "Sintra",
+        terrain: .outdoor,
+        wallAngle: .slab,
+        holds: [.crimps],
+        styles: [.footwork, .reachy],
+        voiceNote: "sample.m4a",
+        photos: ["cool_slab"],
+        video: "sintra_boulder_1"
+    )
+    let sample2 = Route(
+        name: "Easy Pink Flash",
+        grade: Grade(baseScore: 500),
+        location: "Wroclaw",
+        terrain: .indoor,
+        wallAngle: .vertical,
+        holds: [.jugs],
+        styles: [],
+        photos: ["easy_pink_flash"],
+        isProject: true
+    )
+    container.mainContext.insert(sample1)
+    container.mainContext.insert(sample2)
+
+    return MainTabView()
+        .modelContainer(container)
         .preferredColorScheme(.dark)
 }

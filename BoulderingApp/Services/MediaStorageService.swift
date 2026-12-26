@@ -55,8 +55,10 @@ final class MediaStorageService: MediaStorageServicing {
     
     func loadImage(named filename: String) -> UIImage? {
         let url = fileURL(for: filename)
-        guard let data = try? Data(contentsOf: url) else {return nil}
-        return UIImage(data: data)
+        if let data = try? Data(contentsOf: url), let image = UIImage(data: data) {
+            return image
+        }
+        return UIImage(named: filename) //fallback for asset catalog images used in previews
     }
     
     func fileURL(for filename: String) -> URL {

@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+import UIKit
 
 enum RouteQuickFilter: String, CaseIterable, Identifiable {
     case all = "All"
@@ -34,18 +35,29 @@ final class RouteListViewModel {
     var errorMessage: String?
 
     private let modelContext: ModelContext
+    private let mediaService: MediaStorageServicing
 
-    init(modelContext: ModelContext) {
+    init(modelContext: ModelContext, mediaService: MediaStorageServicing = MediaStorageService()) {
         self.modelContext = modelContext
+        self.mediaService = mediaService
         fetchRoutes()
+    }
+
+    func coverImage(for route: Route) -> UIImage? {//load just first image to improve performance if theres a lot of photos
+        guard let firstPhoto = route.photos.first else { return nil }
+        return mediaService.loadImage(named: firstPhoto)
     }
 
     var isGradeFilterActive: Bool {
         minGradeScore != Self.defaultMinGradeScore || maxGradeScore != Self.defaultMaxGradeScore
     }
 
+    var activeFilterCount: Int {
+        (isGradeFilterActive ? 1 : 0) + selectedWallAngles.count + selectedHolds.count + selectedStyles.count
+    }
+
     var hasActiveFilters: Bool {
-        isGradeFilterActive || !selectedWallAngles.isEmpty || !selectedHolds.isEmpty || !selectedStyles.isEmpty
+        activeFilterCount > 0
     }
 
     func fetchRoutes() {
@@ -87,6 +99,11 @@ final class RouteListViewModel {
         selectedWallAngles = []
         selectedHolds = []
         selectedStyles = []
+    }
+
+    func clearAllFilters() {
+        selectedFilter = .all
+        clearFilters()
     }
 
     var filteredRoutes: [Route] {
