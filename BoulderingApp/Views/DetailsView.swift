@@ -188,7 +188,7 @@ struct DetailsView: View {
 
 #Preview {
     NavigationStack {
-        RouteListView()
+        DetailsView(route: .mock)
     }
     .preferredColorScheme(.dark)
 }

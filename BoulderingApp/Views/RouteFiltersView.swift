@@ -232,5 +232,6 @@ private struct GradeRangeSlider: View {
     let container = try! ModelContainer(for: Route.self, Shoe.self, configurations: config)
     let vm = RouteListViewModel(modelContext: container.mainContext)
     RouteFiltersView(viewModel: vm)
+        .modelContainer(container) //keeps container alive for the lifetime of the preview
         .preferredColorScheme(.dark)
 }
