@@ -11,3 +11,6 @@ xcuserdata/
 *.xccheckout
 DerivedData/
 build/
+
+#Local course requirements and reference mockups
+requirements/
