@@ -37,7 +37,9 @@ struct MainTabView: View {
 
             Tab("Add Route", systemImage: "plus.circle.fill", value: .addRoute) {
                 NavigationStack {
-                    tabPlaceholder(title: "Add Route", subtitle: "Add route form coming soon")
+                    AddRouteView(modelContext: modelContext) {
+                        selectedTab = .routes
+                    }
                 }
                 .toolbarBackground(Color.appCard, for: .tabBar)
             }
