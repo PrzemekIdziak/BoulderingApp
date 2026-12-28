@@ -141,6 +141,21 @@ final class AddRouteViewModel {
         }
     }
     
+    func removePhoto(at index: Int) {
+        guard pendingPhotoData.indices.contains(index) else { return }
+        pendingPhotoData.remove(at: index)
+    }
+
+    func setPendingVideo(url: URL) {
+        cleanupTempFile(at: pendingVideoURL)
+        pendingVideoURL = url
+    }
+
+    func removePendingVideo() {
+        cleanupTempFile(at: pendingVideoURL)
+        pendingVideoURL = nil
+    }
+
     func resetForm(){
         name = ""
         location = ""
@@ -153,9 +168,18 @@ final class AddRouteViewModel {
         betaBreakdown = ""
         selectedShoe = nil
         pendingPhotoData = []
+        cleanupTempFile(at: pendingVideoURL)
         pendingVideoURL = nil
         pendingVoiceNoteURL = nil
         errorMessage = nil
         isProject = false
+    }
+
+    private func cleanupTempFile(at url: URL?) {
+        guard let url else { return }
+        let tempPath = FileManager.default.temporaryDirectory.standardizedFileURL.path()
+        if url.standardizedFileURL.path().hasPrefix(tempPath) {
+            try? FileManager.default.removeItem(at: url)
+        }
     }
 }

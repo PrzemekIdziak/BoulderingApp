@@ -5,12 +5,33 @@
 //  Created by Przemyslaw Idziak on 27/12/2026.
 //
 
+import AVFoundation
+import PhotosUI
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
+
+private nonisolated struct PickedVideo: Transferable, Sendable {
+    let url: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(contentType: .movie) { video in
+            SentTransferredFile(video.url)
+        } importing: { received in
+            let ext = received.file.pathExtension.isEmpty ? "mov" : received.file.pathExtension
+            let tempURL = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString).\(ext)")
+            try FileManager.default.copyItem(at: received.file, to: tempURL) //received.file is deleted once importing returns
+            return Self(url: tempURL)
+        }
+    }
+}
 
 struct AddRouteView: View {
     @State private var viewModel: AddRouteViewModel
     @State private var showingCharacteristics = false
+    @State private var selectedMediaItems: [PhotosPickerItem] = []
+    @State private var videoThumbnail: UIImage?
+    @State private var isLoadingMedia = false
 
     var gradeScale: GradeScale = .font
     var onSaved: () -> Void = {}
@@ -82,6 +103,10 @@ struct AddRouteView: View {
         .task {
             await viewModel.loadDefaultLocation()
         }
+        .onChange(of: selectedMediaItems) { _, newItems in
+            guard !newItems.isEmpty else { return }
+            Task { await handlePickedMedia(newItems) }
+        }
     }
 
     private var header: some View {
@@ -89,6 +114,7 @@ struct AddRouteView: View {
             Button("Cancel") {
                 withAnimation(.snappy(duration: 0.2)) {
                     viewModel.resetForm()
+                    videoThumbnail = nil
                 }
             }
             .font(.title3)
@@ -99,6 +125,7 @@ struct AddRouteView: View {
             Button {
                 Task {
                     if await viewModel.saveRoute() {
+                        videoThumbnail = nil
                         onSaved()
                     }
                 }
@@ -124,20 +151,151 @@ struct AddRouteView: View {
         }
     }
 
+    private var hasSelectedMedia: Bool {
+        !viewModel.pendingPhotoData.isEmpty || viewModel.pendingVideoURL != nil
+    }
+
     private var mediaSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionLabel("Media")
-
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.appCard)
-                .frame(maxWidth: .infinity)
-                .frame(height: 140)
-                .overlay {
-                    Image(systemName: "plus")
-                        .font(.system(size: 40, weight: .bold))
-                        .foregroundStyle(.white)
+            HStack {
+                sectionLabel("Media")
+                Spacer()
+                if isLoadingMedia {
+                    ProgressView()
+                        .tint(.appGreen)
                 }
+            }
+
+            if !hasSelectedMedia {
+                PhotosPicker(selection: $selectedMediaItems, maxSelectionCount: 10, matching: .any(of: [.images, .videos])) {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(Color.appCard)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 140)
+                        .overlay {
+                            VStack(spacing: 8) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 40, weight: .bold))
+                                    .foregroundStyle(.white)
+                                Text("Add photos or video")
+                                    .font(.caption)
+                                    .foregroundStyle(.white.opacity(0.65))
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 10) {
+                        ForEach(Array(viewModel.pendingPhotoData.enumerated()), id: \.offset) { index, data in
+                            if let image = UIImage(data: data) {
+                                mediaThumbnail(image: image, isVideo: false) {
+                                    withAnimation(.snappy(duration: 0.2)) {
+                                        viewModel.removePhoto(at: index)
+                                    }
+                                }
+                            }
+                        }
+
+                        if viewModel.pendingVideoURL != nil {
+                            mediaThumbnail(image: videoThumbnail, isVideo: true) {
+                                withAnimation(.snappy(duration: 0.2)) {
+                                    viewModel.removePendingVideo()
+                                    videoThumbnail = nil
+                                }
+                            }
+                        }
+
+                        PhotosPicker(selection: $selectedMediaItems, maxSelectionCount: 10, matching: .any(of: [.images, .videos])) {
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Color.appCard)
+                                .frame(width: 100, height: 100)
+                                .overlay {
+                                    Image(systemName: "plus")
+                                        .font(.title2.bold())
+                                        .foregroundStyle(.white)
+                                }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
         }
+    }
+
+    private func mediaThumbnail(image: UIImage?, isVideo: Bool, onRemove: @escaping () -> Void) -> some View {
+        ZStack(alignment: .topTrailing) {
+            Group {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    Color.appCard
+                        .overlay {
+                            Image(systemName: isVideo ? "video.fill" : "photo")
+                                .font(.title2)
+                                .foregroundStyle(.white.opacity(0.7))
+                        }
+                }
+            }
+            .frame(width: 100, height: 100)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(alignment: .bottomLeading) {
+                if isVideo {
+                    Image(systemName: "video.fill")
+                        .font(.caption)
+                        .foregroundStyle(.white)
+                        .padding(6)
+                        .background(Circle().fill(.black.opacity(0.65)))
+                        .padding(6)
+                }
+            }
+
+            Button(action: onRemove) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title3)
+                    .foregroundStyle(.white, .black.opacity(0.75))
+            }
+            .buttonStyle(.plain)
+            .padding(4)
+        }
+    }
+
+    private func handlePickedMedia(_ items: [PhotosPickerItem]) async {
+        isLoadingMedia = true
+        defer {
+            selectedMediaItems = []
+            isLoadingMedia = false
+        }
+
+        for item in items {
+            let isVideo = item.supportedContentTypes.contains { $0.conforms(to: .movie) || $0.conforms(to: .video) }
+            if isVideo {
+                if let pickedVideo = try? await item.loadTransferable(type: PickedVideo.self) {
+                    viewModel.setPendingVideo(url: pickedVideo.url)
+                    videoThumbnail = await generateVideoThumbnail(from: pickedVideo.url)
+                } else {
+                    viewModel.errorMessage = "Couldn't load selected video."
+                }
+            } else {
+                if let rawData = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: rawData) {
+                    let jpegData = image.jpegData(compressionQuality: 0.85) ?? rawData
+                    viewModel.pendingPhotoData.append(jpegData)
+                } else {
+                    viewModel.errorMessage = "Couldn't load selected photo."
+                }
+            }
+        }
+    }
+
+    private func generateVideoThumbnail(from url: URL) async -> UIImage? {
+        let asset = AVURLAsset(url: url)
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true //keep portrait orientation for iPhone videos
+        guard let cgImage = try? await generator.image(at: .zero).image else { return nil }
+        return UIImage(cgImage: cgImage)
     }
 
     private var nameSection: some View {
